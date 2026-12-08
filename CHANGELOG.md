@@ -1,4 +1,9 @@
-# Changelog
+﻿# Changelog
+
+## [1.2.4] - 2026-12-08
+
+### Fixed
+- Fixed template stamping missing a placeholder when a token sits at the very end of a PDF text chunk (e.g. {{PERIOD}} at the end of a line). The stamper now maps matched token text to the actual PDF text-position indices instead of assuming string and position indices are identical, so all placeholders are located and replaced.
 
 All notable changes and features are documented here, newest first.
 Each implemented change set ships as a version bump of the application
@@ -48,7 +53,7 @@ No application behaviour changed in this release.
 - **Preview opened at 100 % (cropped).** The preview now fits the whole page to
   the window as soon as it is laid out.
 - Cache entries from the affected pipeline are abandoned
-  (`TemplateCache.PIPELINE_VERSION` 1 → 2), so previously blank conversions are
+  (`TemplateCache.PIPELINE_VERSION` 1 â†’ 2), so previously blank conversions are
   never served again.
 
 ### Changed
@@ -88,7 +93,7 @@ No application behaviour changed in this release.
 
 ### Added
 - **Drag & drop template**: dropping a Publisher (`.pub`) file anywhere on the
-  main window selects it as the template — same effect as the Browse button.
+  main window selects it as the template â€” same effect as the Browse button.
   The conversion starts immediately in the background; dropping a non-`.pub`
   file is rejected with a clear status message.
 - **Background template preparation**: picking a template starts the
@@ -99,8 +104,8 @@ No application behaviour changed in this release.
 ### Changed
 - **Faster previews**: converted templates are cached on disk
   (`%LOCALAPPDATA%\QFT Demand Notice Generator\template-cache`, keyed by a
-  SHA-256 of the .pub bytes). Repeated previews — including after restarting
-  the app — skip the Publisher conversion entirely (measured: 28 s cold →
+  SHA-256 of the .pub bytes). Repeated previews â€” including after restarting
+  the app â€” skip the Publisher conversion entirely (measured: 28 s cold â†’
   ~2 s warm). Any edit to the .pub changes its hash and forces a fresh,
   correct conversion; cache failures fall back silently to the old path.
 
@@ -126,6 +131,7 @@ No application behaviour changed in this release.
     into a temporary copy (the original .pub is never modified).
   - Overlap-free, full-size stamping: values are drawn at the body's own
     size; overlapping text is avoided by shifting the rest of the line or
-    tightening word gaps — values are never shrunk.
+    tightening word gaps â€” values are never shrunk.
   - Windows MSI installer with a bundled Java runtime (no Java required on
     the machine), including menu shortcut and per-user install.
+

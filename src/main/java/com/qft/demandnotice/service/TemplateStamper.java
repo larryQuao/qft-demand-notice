@@ -686,6 +686,82 @@ public final class TemplateStamper {
             this(tokens, Map.of());
         }
 
+        /** One token match as indices into a writeString() call's text/positions. */
+        private static final class Match {
+            final int stringIndex;
+            final int startIndex;
+            final int endIndex;
+
+            Match(int stringIndex, int startIndex, int endIndex) {
+                this.stringIndex = stringIndex;
+                this.startIndex = startIndex;
+                this.endIndex = endIndex;
+            }
+        }
+
+        /**
+         * Finds {@code token} in {@code text} starting at {@code from}, but returns the
+         * matching index range in {@code textPositions} (not in the string). PDFTextStripper
+         * may merge several glyphs into one string position (e.g. ligatures / direction
+         * adjustments), so the string index can be ahead of the positions index; using the
+         * string index as a positions index silently drops matches near the end of a chunk.
+         */
+        private static Match findToken(String text, List<TextPosition> textPositions,
+                                       String token, int from) {
+            int searchFrom = from;
+            while (true) {
+                int start = text.indexOf(token, searchFrom);
+                if (start < 0) {
+                    return null;
+                }
+                Match match = alignMatch(textPositions, token, start);
+                if (match != null) {
+                    return match;
+                }
+                searchFrom = start + 1;
+            }
+        }
+
+        private static Match alignMatch(List<TextPosition> textPositions, String token, int stringStart) {
+            int limit = Math.min(textPositions.size(), stringStart + 8);
+            for (int startIndex = Math.max(0, stringStart - 8); startIndex <= limit; startIndex++) {
+                int endIndex = matchAt(textPositions, token, startIndex);
+                if (endIndex >= 0) {
+                    return new Match(stringStart, startIndex, endIndex);
+                }
+            }
+            // Fallback: scan forward (handles extreme merge cases).
+            for (int startIndex = 0; startIndex < textPositions.size(); startIndex++) {
+                int endIndex = matchAt(textPositions, token, startIndex);
+                if (endIndex >= 0 && startIndex >= stringStart - 8) {
+                    return new Match(stringStart, startIndex, endIndex);
+                }
+            }
+            return null;
+        }
+
+        /** Returns the inclusive end positions-index of {@code token} starting at {@code startIndex}, or -1. */
+        private static int matchAt(List<TextPosition> textPositions, String token, int startIndex) {
+            int ti = 0;
+            int i = startIndex;
+            while (i < textPositions.size() && ti < token.length()) {
+                String u = textPositions.get(i).getUnicode();
+                if (u == null || u.isEmpty()) {
+                    i++;
+                    continue;
+                }
+                if (!token.startsWith(u, ti)) {
+                    return -1;
+                }
+                ti += u.length();
+                if (ti == token.length()) {
+                    return i;
+                }
+                i++;
+            }
+            return -1;
+        }
+
         /**
          * @param tokens tokens to search for
          * @param values token values; unused, kept so callers can pass both in a
@@ -715,11 +791,12 @@ public final class TemplateStamper {
                 for (String token : tokens) {
                     int from = 0;
                     while (true) {
-                        int start = text.indexOf(token, from);
-                        if (start < 0) {
+                        Match match = findToken(text, textPositions, token, from);
+                        if (match == null) {
                             break;
                         }
-                        int end = start + token.length() - 1; // inclusive
+                        int start = match.startIndex;
+                        int end = match.endIndex; // inclusive
                         if (end < textPositions.size()) {
                             TextPosition first = textPositions.get(start);
                             TextPosition last = textPositions.get(end);
@@ -769,7 +846,7 @@ public final class TemplateStamper {
                                             height, fontSize, fontName, trailingBlank,
                                             spaceAdvance, nextIsPunctuation));
                         }
-                        from = start + token.length();
+                        from = match.stringIndex + token.length();
                     }
                 }
             }

@@ -1,4 +1,4 @@
-# QFT Demand Notice Generator
+﻿# QFT Demand Notice Generator
 
 Desktop application that generates professional PDF demand letters for Tier 2
 pension contributions, matching the QFT (Qlac Financial Trust) sample layout.
@@ -57,7 +57,7 @@ java -jar target/qft-demand-notice.jar
 ## Use
 
 1. (Optional) Click **Browse...** and select your Microsoft Publisher
-   template (`.pub`) — e.g. the QFTL letter head file — or simply **drag and
+   template (`.pub`) â€” e.g. the QFTL letter head file â€” or simply **drag and
    drop** the .pub file anywhere onto the main window. The app converts it
    with Microsoft Publisher (which must be installed) in the background as
    soon as you pick the file, and stamps the four fields from the form into
@@ -66,18 +66,18 @@ java -jar target/qft-demand-notice.jar
    open, the next **Preview PDF** / **Generate PDF** notices the change and
    converts the new version automatically.
 2. Set the **letter date**, **contribution month/year**, **amount (GHS)** and
-   **payment deadline** — the same values as before.
+   **payment deadline** â€” the same values as before.
 3. Click **Generate PDF** (or **Preview PDF**). The **preview window** opens
    showing the whole page fitted to the window and exactly the PDF that will
    be saved: the converted template with the values already stamped inline.
-   Check it, then click **Save PDF...** there — the save dialog is pre-filled
+   Check it, then click **Save PDF...** there â€” the save dialog is pre-filled
    with the suggested name
    (e.g. `Demand_Notice_NorthCode_September2026.pdf`). Chosen folders are
    remembered. What you see is what gets written.
 4. The status line under the form reports how many of the four fields were
    filled in, and names any placeholders **not found in the template** (that
    almost always means the .pub has lost its `{{PERIOD}}`/`{{DEADLINE}}`
-   text — the form cannot fill what is not in the template).
+   text â€” the form cannot fill what is not in the template).
 5. **Open Last Generated PDF** opens the last saved file in the system PDF
    viewer.
 
@@ -110,7 +110,7 @@ run) to have them replaced automatically:
 If the template contains **no tokens**, it is treated as a filled-in letter:
 the app copies it, auto-inserts tokens where it recognises the date/amount
 patterns (`{{LETTER_DATE}}`, `{{PERIOD}}`, `{{AMOUNT}}`, `{{DEADLINE}}`) and
-converts the copy — the original .pub is never modified. It reports in the
+converts the copy â€” the original .pub is never modified. It reports in the
 preview note which fields it recognised and which it could not (unrecognised
 text stays as it is in the letter). The status line after each generation
 tells you which tokens were replaced.
@@ -119,8 +119,8 @@ tells you which tokens were replaced.
 
 Converted templates are cached under
 `%LOCALAPPDATA%\QFT Demand Notice Generator\template-cache`, keyed by a
-SHA-256 of the .pub bytes, so repeated previews — including after an app
-restart — skip the 15-20 s Publisher conversion. Any edit to the .pub changes
+SHA-256 of the .pub bytes, so repeated previews â€” including after an app
+restart â€” skip the 15-20 s Publisher conversion. Any edit to the .pub changes
 its hash and forces a fresh conversion, so the cache can never serve a stale
 letter; the app also re-checks the file's timestamp before every preview.
 Cache problems are silent: if the cache is missing or corrupt the app
@@ -145,28 +145,28 @@ Notes:
 
 ```
 src/main/java/com/qft/demandnotice/
-├── Launcher.java                  # fat-JAR entry point
-├── Main.java                      # JavaFX application (window fitted to work area)
-├── model/DemandNoticeData.java    # immutable notice data
-├── service/
-│   ├── DateFormatter.java         # "24th September, 2026"
-│   ├── AmountFormatter.java       # "GHS 1,389.00"
-│   ├── PdfGenerator.java          # built-in PDFBox layout engine
-│   ├── PubToPdfConverter.java     # .pub -> PDF via Publisher COM (PowerShell)
-│   ├── PubToPdfTokenizer.java     # auto-inserts tokens into filled-in .pub copies
-│   ├── TemplateCache.java         # disk cache of converted templates
-│   ├── ContentStreamEditor.java   # token removal + line reflow in PDF content streams
-│   ├── TempFiles.java             # best-effort temp-file cleanup
-│   └── TemplateStamper.java       # replaces {{...}} tokens in converted PDFs
-├── ui/MainController.java         # form logic + preview orchestration
-├── ui/PdfPreviewController.java   # preview window (rendering, zoom, paging)
-└── util/Constants.java            # ALL fixed text + layout constants
+â”œâ”€â”€ Launcher.java                  # fat-JAR entry point
+â”œâ”€â”€ Main.java                      # JavaFX application (window fitted to work area)
+â”œâ”€â”€ model/DemandNoticeData.java    # immutable notice data
+â”œâ”€â”€ service/
+â”‚   â”œâ”€â”€ DateFormatter.java         # "24th September, 2026"
+â”‚   â”œâ”€â”€ AmountFormatter.java       # "GHS 1,389.00"
+â”‚   â”œâ”€â”€ PdfGenerator.java          # built-in PDFBox layout engine
+â”‚   â”œâ”€â”€ PubToPdfConverter.java     # .pub -> PDF via Publisher COM (PowerShell)
+â”‚   â”œâ”€â”€ PubToPdfTokenizer.java     # auto-inserts tokens into filled-in .pub copies
+â”‚   â”œâ”€â”€ TemplateCache.java         # disk cache of converted templates
+â”‚   â”œâ”€â”€ ContentStreamEditor.java   # token removal + line reflow in PDF content streams
+â”‚   â”œâ”€â”€ TempFiles.java             # best-effort temp-file cleanup
+â”‚   â””â”€â”€ TemplateStamper.java       # replaces {{...}} tokens in converted PDFs
+â”œâ”€â”€ ui/MainController.java         # form logic + preview orchestration
+â”œâ”€â”€ ui/PdfPreviewController.java   # preview window (rendering, zoom, paging)
+â””â”€â”€ util/Constants.java            # ALL fixed text + layout constants
 src/main/resources/
-├── assets/qft_logo.png            # logo for the built-in layout
-├── scripts/pub_to_pdf.ps1         # Publisher COM conversion script
-├── scripts/tokenize_pub.ps1       # token insertion helper
-├── com/qft/demandnotice/ui/MainView.fxml, PdfPreviewView.fxml
-└── styles.css
+â”œâ”€â”€ assets/qft_logo.png            # logo for the built-in layout
+â”œâ”€â”€ scripts/pub_to_pdf.ps1         # Publisher COM conversion script
+â”œâ”€â”€ scripts/tokenize_pub.ps1       # token insertion helper
+â”œâ”€â”€ com/qft/demandnotice/ui/MainView.fxml, PdfPreviewView.fxml
+â””â”€â”€ styles.css
 build/setup/                       # MSI installer script + icon assets
 ```
 
@@ -189,3 +189,5 @@ sample letter:
 - Board of Directors names in the footer
 - Brand orange / footer blue hex values
 - Layout coordinates in `Constants.java`
+
+- v1.2.4: fixed a stamping bug where a placeholder at the very end of a PDF text chunk (e.g. `{{PERIOD}}` at the end of a line) could be missed and left unreplaced in the generated PDF.
